@@ -1,0 +1,15 @@
+# The two fake servers used by the demo scenario. Paths are relative to the project root.
+version: 1
+upstreams:
+  - id: tickets
+    transport: stdio
+    command: node
+    args: [--import, tsx, testkit/fake-upstreams/tickets.ts]
+    trust: untrusted      # ticket text is written by strangers
+    taintOnResult: true
+  - id: email
+    transport: stdio
+    command: node
+    args: [--import, tsx, testkit/fake-upstreams/email.ts]
+    env: [FAKE_OUTBOX]
+    trust: trusted

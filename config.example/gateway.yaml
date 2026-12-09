@@ -1,0 +1,4 @@
+version: 1
+dataDir: ../data   # relative to this directory; never commit it
+logging:
+  level: info

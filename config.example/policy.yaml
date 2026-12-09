@@ -1,0 +1,12 @@
+# Default deny: anything not listed is blocked.
+# NOTE: rules are validated now but not enforced until milestone M2.
+version: 1
+rules:
+  - id: read-tickets
+    match: { upstream: tickets, tool: read_ticket }
+    verdict: allow
+    reason: reading_tickets_is_expected
+  - id: email-needs-approval
+    match: { upstream: email, tool: send_email }
+    verdict: require-approval
+    reason: outbound_message
