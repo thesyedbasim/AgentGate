@@ -26,11 +26,17 @@ protocol over stdio by default. The installed type definitions confirm the `lega
 default of `serveStdio`. We found no official confirmation that Claude Desktop speaks 2026-07-28
 to local servers, so the gateway must serve both.
 
-## Still to verify before or during M1
+## Checked during M1 (by test, `test/proxy.test.ts`)
 
-- Which protocol revision Claude Desktop actually negotiates (log it on first connection).
-- Whether the SDK's low-level server and client let a proxy forward schemas and results unchanged.
-- How list-changed is delivered in each protocol revision.
+- A proxy can forward tool definitions and results through the SDK's low-level `Client` and
+  `Server` with loose result schemas. The one loss seen: extra keys inside content blocks.
+- The gateway serves both the 2025-era protocol and 2026-07-28 to the official SDK client,
+  including list-changed. Upstream connections have only been tested on the 2025-era protocol.
+- The SDK adds a few default variables (such as `PATH`, `HOME`) to the env allowlist. Accepted.
+- Differences from the architecture doc: upstreams gained a `cwd` setting (default: the config
+  directory), and FR-6 (resources and prompts, P1) is not done.
+
+## Still to verify
+
+- Which protocol revision Claude Desktop negotiates (logged as `host listing tools`).
 - How long Claude Desktop waits on a tool call (matters for approvals in M4).
-- `StdioClientTransport` passes some environment variables by default
-  (`DEFAULT_INHERITED_ENV_VARS`); confirm that fits the explicit env allowlist.

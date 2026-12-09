@@ -142,7 +142,7 @@ export async function loadConfig(configDir: string): Promise<ConfigSnapshot> {
 
   return deepFreeze({
     gateway: gateway.data,
-    upstreams: upstreams.data.upstreams,
+    upstreams: upstreams.data.upstreams.map((u) => ({ ...u, cwd: path.resolve(dir, u.cwd) })),
     policy: policy.data,
     dataDir: path.resolve(dir, gateway.data.dataDir),
   });

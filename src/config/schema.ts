@@ -22,6 +22,8 @@ const upstreamSchema = z.strictObject({
   args: z.array(z.string()).default([]),
   /** Names of environment variables passed through to the server. Values never go in YAML. */
   env: z.array(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'give a variable name, not NAME=value')).default([]),
+  /** Working directory for the server, relative to the config directory. */
+  cwd: z.string().min(1).default('.'),
   trust: z.enum(['trusted', 'semi-trusted', 'untrusted']),
   taintOnResult: z.boolean().optional(),
   startupTimeoutMs: z.int().positive().default(10_000),

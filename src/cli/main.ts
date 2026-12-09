@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { ConfigError, loadConfig, type ConfigSnapshot } from '../config/load.js';
-import { createLogger } from '../obs/logger.js';
+import { createLogger, type Logger } from '../obs/logger.js';
+import { startGateway } from '../pipeline/gateway.js';
 
 const usage = 'Usage: agentgate <check|start> --config <directory>\n';
 
-function selfCheck(config: ConfigSnapshot): void {
-  const log = createLogger(config.gateway.logging.level);
+function selfCheck(config: ConfigSnapshot, log: Logger): void {
   log.info('configuration loaded', { dataDir: config.dataDir, rules: config.policy.rules.length });
   for (const u of config.upstreams) {
     log.info('upstream configured', { id: u.id, trust: u.trust, transport: u.transport });
@@ -25,13 +25,22 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
 
-  selfCheck(await loadConfig(values.config));
+  const config = await loadConfig(values.config);
+  const log = createLogger(config.gateway.logging.level);
+  selfCheck(config, log);
+  if (command === 'check') return 0;
 
-  if (command === 'start') {
-    // Exit non-zero so nothing mistakes this build for a working gateway.
-    process.stderr.write('Proxying is not built yet (milestone M1). Nothing is being protected.\n');
-    return 1;
-  }
+  log.warn('PASS-THROUGH ONLY: no policy, approvals or audit yet. Tool calls are not protected.');
+  const gateway = startGateway(config, log);
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return;
+    stopping = true;
+    void gateway.close().finally(() => process.exit(0));
+  };
+  process.stdin.once('end', stop);
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
   return 0;
 }
 

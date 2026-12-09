@@ -23,10 +23,4 @@ describe('cli', () => {
     expect(result.stderr).toContain('gateway.yaml: not found');
     expect(result.stderr).not.toContain('    at ');
   });
-
-  it('start refuses to pretend it is protecting anything yet', () => {
-    const result = run('start', '--config', 'config.example');
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('Nothing is being protected');
-  });
 });
